@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateContentState(enableToggle) {
         console.log('[DEBUG] updateContentState called with:', enableToggle);
-        const elementsToToggle = [
+        const formElementIds = [
             'startingDate',
             'endingDate',
             'generateReport',
@@ -181,48 +181,63 @@ document.addEventListener('DOMContentLoaded', function () {
             'orgInput',
             'cacheInput',
             'settingsToggle',
+            'useRepoFilter',
+            'repoSearch',
+        ];
+        const clickOnlyIds = [
+            'toggleTokenVisibility',
+            'platformDropdownBtn',
+        ];
+        const pointerContainers = [
+            'customPlatformDropdown',
+            'repoFilterContainer',
+            'repoDropdown',
+            'selectedRepos',
+            'repoTags',
         ];
 
         const radios = document.querySelectorAll('input[name="timeframe"]');
         const customDateContainer = document.getElementById('customDateContainer');
 
-        elementsToToggle.forEach(id => {
+        function setInteractivity(element) {
+            if (!element) return;
+            if ('disabled' in element) {
+                element.disabled = !enableToggle;
+            }
+            element.style.opacity = enableToggle ? '1' : '0.5';
+            element.style.pointerEvents = enableToggle ? 'auto' : 'none';
+        }
+
+        formElementIds.forEach(id => {
+            const element = document.getElementById(id);
+            setInteractivity(element);
+        });
+
+        clickOnlyIds.forEach(id => {
+            const element = document.getElementById(id);
+            setInteractivity(element);
+        });
+
+        pointerContainers.forEach(id => {
             const element = document.getElementById(id);
             if (element) {
-                element.disabled = !enableToggle;
-                if (!enableToggle) {
-                    element.style.opacity = '0.5';
-                    element.style.pointerEvents = 'none';
-                } else {
-                    element.style.opacity = '1';
-                    element.style.pointerEvents = 'auto';
-                }
+                element.style.opacity = enableToggle ? '1' : '0.5';
+                element.style.pointerEvents = enableToggle ? 'auto' : 'none';
             }
         });
 
         radios.forEach(radio => {
-            radio.disabled = !enableToggle;
+            setInteractivity(radio);
             const label = document.querySelector(`label[for="${radio.id}"]`);
             if (label) {
-                if (!enableToggle) {
-                    label.style.opacity = '0.5';
-                    label.style.pointerEvents = 'none';
-                } else {
-                    label.style.opacity = '1';
-                    label.style.pointerEvents = 'auto';
-                }
+                label.style.opacity = enableToggle ? '1' : '0.5';
+                label.style.pointerEvents = enableToggle ? 'auto' : 'none';
             }
         });
 
 
         if (customDateContainer) {
-            if (!enableToggle) {
-                customDateContainer.style.opacity = '0.5';
-                customDateContainer.style.pointerEvents = 'none';
-            } else {
-                customDateContainer.style.opacity = '1';
-                customDateContainer.style.pointerEvents = 'auto';
-            }
+            setInteractivity(customDateContainer);
         }
 
         const scrumReport = document.getElementById('scrumReport');
@@ -236,6 +251,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     scrumReport.innerHTML = '';
                 }
             }
+        }
+
+        const repoDropdownElement = document.getElementById('repoDropdown');
+        if (!enableToggle && repoDropdownElement) {
+            repoDropdownElement.classList.add('hidden');
         }
     }
 
